@@ -14,7 +14,7 @@ class AuthController{
             const user = await AuthServices.register(req.body)
             return res.status(201).json(user)
             
-        } catch (error) {
+        } catch (error) { 
             if(error.code === "P2002"){
                 return res.status(409).json({error:"Email já cadastrado"})
                 
@@ -111,6 +111,16 @@ class AuthController{
 
         
 
+    }
+
+    async deleteAccount(req,res){
+       const {id} = req.user 
+       const {password} = req.body
+       const user = await auth_services.deleteAccount(password,id)
+       if(!user){
+        return res.status(202).json({error:"Usuário não encontrado"})
+       }
+       return res.status(200).json(user)
     }
 
 }

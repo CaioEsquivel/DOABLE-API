@@ -2,7 +2,7 @@ import prisma from "../../database/prisma.js";
 import bcrypt from 'bcryptjs'
 import crypto from 'crypto'
 import jwt from 'jsonwebtoken'
-import transporter from "../../../config/mail.js";
+import transporter from "../../../config/mail.js"; 
 
 class AuthServices{
     async register({name,email,password}){
@@ -104,6 +104,18 @@ class AuthServices{
             })
         ])
         return true
+    }
+
+    async deleteAccount(password,id){
+        const user = await prisma.user.findUnique({where:{id}})
+        if(!user) return null
+
+        const result = await bcrypt.compare(password, user.password)
+        if(!result) return null
+
+        return prisma.user.delete({where:{id}})
+
+
     }
 }
 export default new AuthServices()
