@@ -1,19 +1,67 @@
+import tasks_services from './tasks_services.js'
+import TaskServices from './tasks_services.js'
 
 class TasksController{
 
-    index(req,res){
-        res.status(200).json({name:"caio"})
+    async index(req,res){
+        const userId = req.user.id
+        const tasks = await TaskServices.findAll(userId)
+        if(tasks.length === 0){
+            return res.status(404).json({error:"Conteudo vazio"})
+        }
+        if(tasks === null){
+            return res.status(404).json({error:"Tarefa não encontrada"})
+        }
+        return res.status(200).json(tasks)
     }
-    show(req,res){
+    async show(req,res){ 
+        const userId = req.user.id
+        const id = Number(req.params.id)
+        const tasks = await TaskServices.findById({id,userId})
+        if(tasks === null){
+            return res.status(404).json({error:"Tarefa não encontrada"})
+        }
+        return res.status(200).json(tasks)
+    }
+    async create(req,res){
+        const userId = req.user.id
+        const {title,description,completed} = req.body
+        if(!title ||typeof title !== "string"|| title.trim().length === 0 ){
+            return res.status(400).json({error:"A tarefa deve ter um titulo válido"})
+        }
+        const tasks = await TaskServices.create({title,description,completed},userId)
+        
+        return res.status(200).json(tasks)
+        
         
     }
-    create(req,res){
+    async update(req,res){
+        const userId = req.user.id
+        const id = Number(req.params.id)
+        const {title,description,completed} = req.body
+        try {
+            const tasks = await TaskServices.update(id,{title,description,completed},userId)
+            if(tasks === null){
+                return res.status(400).json({error:"Tarefa não encontrada"})
+            }
+            return res.status(202).json(tasks)
+            
+        } catch (error) {
+            return res.status(500).json(error)
+        }
         
     }
-    update(req,res){
-        
-    }
-    delete(req,res){
+    async delete(req,res){
+        const id = Number(req.params.id)
+        try {
+            const tasks = await TaskServices.delete({id,userId})
+            if(tasks === null){
+                return res.status(404).json({error:"Tarefa não encontrada"})
+            }
+            return res.status(200).json(tasks)
+        } catch (error) {
+            return res.status(500).json(error)
+        }
         
     }
 }
