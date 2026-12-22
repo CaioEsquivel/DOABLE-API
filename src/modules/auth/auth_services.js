@@ -14,7 +14,7 @@ class AuthServices{
         })
     }
 
-    async login({email,password}){
+    async login({email,password, keepConnected}){
         const user = await prisma.user.findUnique({where:{email}});
         if (!user) return null
         const passwordMatch = await bcrypt.compare(password,user.password)
@@ -23,7 +23,7 @@ class AuthServices{
         const token = jwt.sign(
             {sub:String(user.id)},
             process.env.JWT_SECRET,
-            {expiresIn:"1d"}
+            {expiresIn: keepConnected ? "30d" : "1d"}
         )
 
         return {
@@ -113,7 +113,7 @@ class AuthServices{
         const result = await bcrypt.compare(password, user.password)
         if(!result) return null
 
-        return prisma.user.delete({where:{id}})
+        return prisma.user.delete({where:{id}}) 
 
 
     }

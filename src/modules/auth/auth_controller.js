@@ -25,8 +25,8 @@ class AuthController{
         }
     }
     async login(req,res){ 
-        const {email,password} = req.body
-        try {
+        const {email,password, keepConnected} = req.body
+        try { 
             if(!email || !password){
                 return res.status(400).json({error:"Formato inválido"})
             }
