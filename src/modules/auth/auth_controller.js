@@ -8,18 +8,32 @@ class AuthController{
         const {name,email,password} = req.body
         try {
             if(!name || !email || !password){
-                return res.status(404).json({error:"Formato inválido"})
+                return res.status(400).json({error:"Formato inválido"})
             }
             
             const user = await AuthServices.register(req.body)
-            return res.status(201).json(user)
+            return res.status(201).json({
+                ...user,
+                message:"Cadastro criado. Verifique seu email para ativar a conta."
+            })
             
         } catch (error) { 
             if(error.code === "P2002"){
                 return res.status(409).json({error:"Email já cadastrado"})
                 
             }
+
+            if(error.message === "BACKEND_URL_REQUIRED"){
+                return res.status(500).json({error:"BACKEND_URL deve estar configurado"})
+            }
+
+            if(error.message === "VERIFICATION_EMAIL_SEND_FAILED"){
+                return res.status(503).json({
+                    error:"Conta criada, mas não foi possível enviar o email de verificação. Tente reenviar."
+                })
+            }
             
+            console.error("Erro ao registrar usuário:", error)
             return res.status(500).json({error:"Erro interno"})
             
         }
@@ -39,11 +53,67 @@ class AuthController{
 
             
         } catch (error) {
+            if(error.message === "EMAIL_NOT_VERIFIED"){
+                return res.status(403).json({
+                    error:"Confirme seu email antes de entrar",
+                    code:"EMAIL_NOT_VERIFIED"
+                })
+            }
+
             return res.status(500).json({
                 error: "Erro interno"
             })
         }
         
+    }
+
+    async verifyEmail(req,res){
+        const {token} = req.query
+        if(typeof token !== "string" || !token){
+            return res.status(400).json({error:"Token obrigatório"})
+        }
+
+        try {
+            await AuthServices.verifyEmail(token)
+            return res.status(200).json({message:"Email verificado com sucesso"})
+        } catch (error) {
+            if(error.message === "TOKEN_NOT_FOUND"){
+                return res.status(404).json({error:"Link de verificação inválido"})
+            }
+            if(error.message === "TOKEN_EXPIRED"){
+                return res.status(400).json({error:"Link de verificação expirado"})
+            }
+            if(error.message === "TOKEN_ALREADY_USED"){
+                return res.status(400).json({error:"Link de verificação já utilizado"})
+            }
+
+            console.error("Erro ao verificar email:", error)
+            return res.status(500).json({error:"Erro interno"})
+        }
+    }
+
+    async resendVerification(req,res){
+        const {email} = req.body
+        if(typeof email !== "string" || !email){
+            return res.status(400).json({error:"Email obrigatório"})
+        }
+
+        try {
+            await AuthServices.resendVerificationEmail(email)
+            return res.status(202).json({
+                message:"Se a conta existir e ainda não estiver verificada, enviaremos um novo email."
+            })
+        } catch (error) {
+            if(error.message === "BACKEND_URL_REQUIRED"){
+                return res.status(500).json({error:"BACKEND_URL deve estar configurado"})
+            }
+            if(error.message === "VERIFICATION_EMAIL_SEND_FAILED"){
+                return res.status(503).json({error:"Não foi possível enviar o email de verificação"})
+            }
+
+            console.error("Erro ao reenviar confirmação de email:", error)
+            return res.status(500).json({error:"Erro interno"})
+        }
     }
 
     async passwordForgot(req,res){
