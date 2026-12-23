@@ -57,7 +57,15 @@ class AuthController{
             if(result === null){
                 return res.status(401).json({error:"Senha ou email incorreto"})
             }
-            return res.status(200).json(result)
+            res.cookies("token",result.token, {
+                httpOnly:true,
+                secure:true,
+                sameSite:'lax',
+                maxAge:keepConnected? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000 
+            })
+            console.log(result.user);
+            
+            return res.status(200).json(result.user)
 
             
         } catch (error) {
