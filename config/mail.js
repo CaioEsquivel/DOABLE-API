@@ -1,15 +1,32 @@
 
-import nodemailer from "nodemailer"
+import {Resend} from "resend"
 
-const transporter = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST,
-    port: Number(process.env.EMAIL_PORT),
-    secure: process.env.EMAIL_SECURE === "true",
+const mailClient = {
+    async sendMail({from, to, subject, html, text}){
+        const apiKey = process.env.RESEND_API_KEY
+        const sender = process.env.RESEND_FROM_EMAIL || from
 
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
+        if(!apiKey) throw new Error("RESEND_API_KEY_REQUIRED")
+        if(!sender) throw new Error("RESEND_FROM_EMAIL_REQUIRED")
+
+        const resend = new Resend(apiKey)
+        const {data, error} = await resend.emails.send({
+            from:sender,
+            to:Array.isArray(to) ? to : [to],
+            subject,
+            html,
+            text
+        })
+
+        if(error){
+            throw new Error(`RESEND_API_ERROR: ${error.message}`)
+        }
+        if(!data){
+            throw new Error("RESEND_EMPTY_RESPONSE")
+        }
+
+        return data
     }
-})
+}
 
-export default transporter
+export default mailClient
