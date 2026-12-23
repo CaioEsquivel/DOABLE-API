@@ -67,7 +67,7 @@ class AuthServices{
 
         try {
             await transporter.sendMail({
-                from: process.env.EMAIL_USER,
+                from: process.env.RESEND_FROM_EMAIL,
                 to: user.email,
                 subject: "Confirme seu email",
                 html: `
@@ -79,6 +79,12 @@ class AuthServices{
             })
         } catch (error) {
             console.error("Erro ao enviar email de verificação:", error)
+            if(
+                error.message === "RESEND_API_KEY_REQUIRED" ||
+                error.message === "RESEND_FROM_EMAIL_REQUIRED"
+            ){
+                throw error
+            }
             throw new Error("VERIFICATION_EMAIL_SEND_FAILED")
         }
     }
@@ -158,7 +164,7 @@ class AuthServices{
 
 
         await transporter.sendMail({
-            from: process.env.EMAIL_USER,
+            from: process.env.RESEND_FROM_EMAIL,
             to: user.email,
             subject: "Recuperação de senha",
 
