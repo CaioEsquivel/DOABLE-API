@@ -50,12 +50,12 @@ class AuthServices{
         const token = crypto.randomBytes(32).toString("hex")
         const tokenHash = crypto.createHash("sha256").update(token).digest("hex")
         const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000)
-        const backendUrl = process.env.BACKEND_URL || (
-            process.env.NODE_ENV === "production" ? null : "http://localhost:3000"
+        const frontendUrl = process.env.FRONTEND_URL || (
+            process.env.NODE_ENV === "production" ? null : "http://localhost:5173"
         )
-        if(!backendUrl) throw new Error("BACKEND_URL_REQUIRED")
+        if(!frontendUrl) throw new Error("FRONTEND_URL_REQUIRED")
 
-        const verificationUrl = new URL("/auth/verify-email", backendUrl)
+        const verificationUrl = new URL("/auth/verify-email", frontendUrl)
         verificationUrl.searchParams.set("token", token)
 
         await prisma.$transaction(async (tx) => {
@@ -101,7 +101,7 @@ class AuthServices{
             orderBy:{createdAt:"desc"},
             select:{createdAt:true}
         })
-        if(recentToken && Date.now() - recentToken.createdAt.getTime() < 60_000) return
+        if(recentToken && Date.now() - recentToken.createdAt.getTime() < 30_000) return
 
         await this.sendVerificationEmail(user)
     }

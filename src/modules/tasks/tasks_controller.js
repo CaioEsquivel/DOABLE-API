@@ -39,6 +39,9 @@ class TasksController{
         const userId = req.user.id
         const id = Number(req.params.id)
         const {title,description,completed} = req.body
+        if(title !== undefined && (typeof title !== "string" || title.trim().length === 0)){
+            return res.status(400).json({error:"A tarefa deve ter um titulo válido"})
+        }
         try {
             const tasks = await TaskServices.update(id,{title,description,completed},userId)
             if(tasks === null){

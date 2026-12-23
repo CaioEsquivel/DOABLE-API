@@ -23,8 +23,8 @@ class AuthController{
                 
             }
 
-            if(error.message === "BACKEND_URL_REQUIRED"){
-                return res.status(500).json({error:"BACKEND_URL deve estar configurado"})
+            if(error.message === "FRONTEND_URL_REQUIRED"){
+                return res.status(500).json({error:"FRONTEND_URL deve estar configurado"})
             }
 
             if(error.message === "RESEND_API_KEY_REQUIRED"){
@@ -109,11 +109,11 @@ class AuthController{
         try {
             await AuthServices.resendVerificationEmail(email)
             return res.status(202).json({
-                message:"Se a conta existir e ainda não estiver verificada, enviaremos um novo email."
+                message:"Um novo email foi enviado."
             })
         } catch (error) {
-            if(error.message === "BACKEND_URL_REQUIRED"){
-                return res.status(500).json({error:"BACKEND_URL deve estar configurado"})
+            if(error.message === "FRONTEND_URL_REQUIRED"){
+                return res.status(500).json({error:"FRONTEND_URL deve estar configurado"})
             }
             if(error.message === "RESEND_API_KEY_REQUIRED"){
                 return res.status(500).json({error:"RESEND_API_KEY deve estar configurada"})
