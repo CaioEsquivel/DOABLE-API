@@ -1,15 +1,33 @@
+const RESEND_EMAILS_URL = "https://api.resend.com/emails"
 
-import nodemailer from "nodemailer"
+const mailClient = {
+    async sendMail({from, to, subject, html, text}){
+        const apiKey = process.env.RESEND_API_KEY
+        const sender = process.env.RESEND_FROM_EMAIL || from
 
-const transporter = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST,
-    port: Number(process.env.EMAIL_PORT),
-    secure: process.env.EMAIL_SECURE === "true",
+        if(!apiKey) throw new Error("RESEND_API_KEY_REQUIRED")
+        if(!sender) throw new Error("RESEND_FROM_EMAIL_REQUIRED")
 
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
+        const response = await fetch(RESEND_EMAILS_URL, {
+            method:"POST",
+            headers:{
+                "Authorization":`Bearer ${apiKey}`,
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({from:sender,to,subject,html,text}),
+            signal:AbortSignal.timeout(15_000)
+        })
+        const result = await response.json()
+
+        if(!response.ok){
+            const reason = typeof result.message === "string"
+                ? result.message
+                : response.statusText
+            throw new Error(`RESEND_API_ERROR_${response.status}: ${reason}`)
+        }
+
+        return result
     }
-})
+}
 
-export default transporter
+export default mailClient

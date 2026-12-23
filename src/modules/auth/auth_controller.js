@@ -27,6 +27,14 @@ class AuthController{
                 return res.status(500).json({error:"BACKEND_URL deve estar configurado"})
             }
 
+            if(error.message === "RESEND_API_KEY_REQUIRED"){
+                return res.status(500).json({error:"RESEND_API_KEY deve estar configurada"})
+            }
+
+            if(error.message === "RESEND_FROM_EMAIL_REQUIRED"){
+                return res.status(500).json({error:"RESEND_FROM_EMAIL deve estar configurado"})
+            }
+
             if(error.message === "VERIFICATION_EMAIL_SEND_FAILED"){
                 return res.status(503).json({
                     error:"Conta criada, mas não foi possível enviar o email de verificação. Tente reenviar."
@@ -106,6 +114,12 @@ class AuthController{
         } catch (error) {
             if(error.message === "BACKEND_URL_REQUIRED"){
                 return res.status(500).json({error:"BACKEND_URL deve estar configurado"})
+            }
+            if(error.message === "RESEND_API_KEY_REQUIRED"){
+                return res.status(500).json({error:"RESEND_API_KEY deve estar configurada"})
+            }
+            if(error.message === "RESEND_FROM_EMAIL_REQUIRED"){
+                return res.status(500).json({error:"RESEND_FROM_EMAIL deve estar configurado"})
             }
             if(error.message === "VERIFICATION_EMAIL_SEND_FAILED"){
                 return res.status(503).json({error:"Não foi possível enviar o email de verificação"})
