@@ -2,17 +2,17 @@ import jwt from "jsonwebtoken"
 
 const auth = (req,res,next)=>{
     const authHeader = req.get("Authorization")
+    let token = req.cookies?.token
 
-    if(!authHeader){
-        return res.status(401).json({error:"Token não informado"})
+    if (!token && authHeader) {
+        const [scheme, bearerToken, ...extra] = authHeader.trim().split(/\s+/)
+        if (scheme !== "Bearer" || !bearerToken || extra.length > 0) {
+            return res.status(401).json({ error: "Formato de token inválido" })
+        }
+        token = bearerToken
     }
 
-     const [scheme, token, ...extra] = authHeader.trim().split(/\s+/)
-
-    if (scheme !== "Bearer" || !token || extra.length > 0) {
-        return res.status(401).json({ error: "Formato de token inválido" })
-    }
-   
+    if (!token) return res.status(401).json({error:"Token não informado"})
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)

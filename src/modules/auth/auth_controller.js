@@ -2,6 +2,19 @@ import auth_services from './auth_services.js'
 import AuthServices from './auth_services.js'
 import prisma from '../../database/prisma.js'
 
+const cookieOptions = (keepConnected = false) => {
+    const sameSite = process.env.COOKIE_SAME_SITE?.toLowerCase() ||
+        (process.env.NODE_ENV === "production" ? "none" : "lax")
+
+    return {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production" || sameSite === "none",
+        sameSite,
+        path: "/",
+        ...(keepConnected ? {maxAge: 30 * 24 * 60 * 60 * 1000} : {})
+    }
+}
+
 class AuthController{
 
     async register(req,res){
@@ -57,14 +70,7 @@ class AuthController{
             if(result === null){
                 return res.status(401).json({error:"Senha ou email incorreto"})
             }
-            res.cookie("token",result.token, {
-                httpOnly:true,
-                secure:true,
-                sameSite:'lax',
-                maxAge:keepConnected? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000 
-            })
-            console.log(result.user);
-            
+            res.cookie("token",result.token, cookieOptions(keepConnected))
             return res.status(200).json(result.user)
 
             
@@ -81,6 +87,28 @@ class AuthController{
             })
         }
         
+    }
+
+    async me(req,res){
+        try {
+            const user = await prisma.user.findUnique({
+                where:{id:req.user.id},
+                select:{id:true,name:true,email:true}
+            })
+            if(!user){
+                res.clearCookie("token", cookieOptions())
+                return res.status(401).json({error:"Sessão inválida"})
+            }
+            return res.status(200).json(user)
+        } catch (error) {
+            console.error("Erro ao recuperar sessão:", error)
+            return res.status(500).json({error:"Erro interno"})
+        }
+    }
+
+    logout(req,res){
+        res.clearCookie("token", cookieOptions())
+        return res.status(204).end()
     }
 
     async verifyEmail(req,res){

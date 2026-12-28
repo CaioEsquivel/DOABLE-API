@@ -5,6 +5,8 @@ import auth_middleware from "../../../middlewares/auth.js"
 const router = Router()
 
 router.post('/login',auth_controller.login)
+router.get('/me',auth_middleware,auth_controller.me)
+router.post('/logout',auth_controller.logout)
 router.post('/register',auth_controller.register)
 router.get('/verify-email',auth_controller.verifyEmail)
 router.post('/resend-verification',auth_controller.resendVerification)

@@ -55,6 +55,7 @@ class TasksController{
         
     }
     async delete(req,res){
+        const userId = req.user.id
         const id = Number(req.params.id)
         try {
             const tasks = await TaskServices.delete({id,userId})
