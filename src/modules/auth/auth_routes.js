@@ -6,6 +6,7 @@ const router = Router()
 
 router.post('/login',auth_controller.login)
 router.get('/me',auth_middleware,auth_controller.me)
+router.put('/me',auth_middleware,auth_controller.updateMe)
 router.post('/logout',auth_controller.logout)
 router.post('/register',auth_controller.register)
 router.get('/verify-email',auth_controller.verifyEmail)
@@ -16,4 +17,3 @@ router.delete('/delete-account',auth_middleware,auth_controller.deleteAccount)
 
 
 export default router
- 
