@@ -25,25 +25,29 @@ class TasksController{
     }
     async create(req,res){
         const userId = req.user.id
-        const {title,description,completed} = req.body
+        const {title,description,completed,priority,dueDate,project} = req.body
         if(!title ||typeof title !== "string"|| title.trim().length === 0 ){
             return res.status(400).json({error:"A tarefa deve ter um titulo válido"})
         }
-        const tasks = await TaskServices.create({title,description,completed},userId)
-        
-        return res.status(200).json(tasks)
-        
-        
+        const tasks = await TaskServices.create({
+            title,
+            description,
+            completed: Boolean(completed),
+            priority: ["LOW","MEDIUM","HIGH"].includes(priority) ? priority : "MEDIUM",
+            dueDate: /^\d{4}-\d{2}-\d{2}$/.test(dueDate || "") ? dueDate : null,
+            project
+        },userId)
+        return res.status(201).json(tasks)
     }
     async update(req,res){
         const userId = req.user.id
         const id = Number(req.params.id)
-        const {title,description,completed} = req.body
+        const {title,description,completed,priority,dueDate,project} = req.body
         if(title !== undefined && (typeof title !== "string" || title.trim().length === 0)){
             return res.status(400).json({error:"A tarefa deve ter um titulo válido"})
         }
         try {
-            const tasks = await TaskServices.update(id,{title,description,completed},userId)
+            const tasks = await TaskServices.update(id,{title,description,completed,priority,dueDate,project},userId)
             if(tasks === null){
                 return res.status(400).json({error:"Tarefa não encontrada"})
             }

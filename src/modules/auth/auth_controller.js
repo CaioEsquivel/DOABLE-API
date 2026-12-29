@@ -243,6 +243,25 @@ class AuthController{
        return res.status(200).json(user)
     }
 
+    async updateMe(req,res){
+        const {name,email} = req.body
+        if(typeof name !== "string" || typeof email !== "string" || !name.trim() || !email.trim()){
+            return res.status(400).json({error:"Nome e email são obrigatórios"})
+        }
+
+        try {
+            const user = await prisma.user.update({
+                where:{id:req.user.id},
+                data:{name:name.trim(),email:email.trim()},
+                select:{id:true,name:true,email:true}
+            })
+            return res.status(200).json(user)
+        } catch (error) {
+            if(error.code === "P2002") return res.status(409).json({error:"Email já cadastrado"})
+            console.error("Erro ao atualizar perfil:", error)
+            return res.status(500).json({error:"Erro interno"})
+        }
+    }
 }
 
 export default new AuthController
