@@ -1,3 +1,7 @@
 ALTER TABLE "Task"
+<<<<<<< HEAD
+=======
+ADD COLUMN "priority" TEXT NOT NULL DEFAULT 'MEDIUM',
+>>>>>>> 924d387f66ebcce7ce48e1ea43430eb6130abd5e
 ADD COLUMN "dueDate" TIMESTAMP(3),
 ADD COLUMN "project" TEXT;
